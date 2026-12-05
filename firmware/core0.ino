@@ -9,7 +9,7 @@ class Collector : public ghttp::HeadersCollector
   }
 };
 
-char version[]="v0.1 — OTA test";
+char version[]="v1.2";
 
 void core0(void *pvParameters)
 {
@@ -108,7 +108,8 @@ void core0(void *pvParameters)
         post_data+=temps[3];
 
         char send_build[100];
-        sprintf(send_build, "t1=%.2f&t2=%.2f&t3=%.2f", temps[1], temps[2], temps[3]);
+        //sprintf(send_build, "t1=%.2f&t2=%.2f&t3=%.2f", temps[1], temps[2], temps[3]);
+        sprintf(send_build, "t1=%.2f&t2=%.2f&t3=%.2f&top_fan=%u&bottom_fan=%u", temps[1], temps[2], temps[3], (unsigned int)fan2, (unsigned int)fan1);
         Serial.println(send_build);
         mqtt.publish("batts_data", send_build);
 
