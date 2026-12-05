@@ -57,6 +57,78 @@ else
 }
 //Підключення до БД --<<
 
+if(isset($_POST) && 1==2)
+{
+  //V1
+  $log_file=$_SERVER['DOCUMENT_ROOT'].'/batteries_hub_log.txt';
+  //echo '<div>$log_file='.$log_file.'</div>';
+  //Є різні варіанти відкривання файлів: https://www.php.net/manual/en/function.fopen.php
+  if(1==1) {$f=@fopen($log_file,"a+");}
+  else {$f=@fopen($log_file,"w");} //Одразу очистити файл w
+  //--
+  if (!$f) {;} // Error
+  else
+  {
+    if(flock($f,6))
+    {
+      @fwrite($f, '$_POST=:  '.print_r($_POST, true)."\n"); 
+      @fclose($f);
+    }
+  }
+}
+
+if(isset($_POST['t1']) && isset($_POST['t2']) && isset($_POST['t3']))
+{
+  //V1
+  $log_file=$_SERVER['DOCUMENT_ROOT'].'/batteries_hub_log.txt';
+  //echo '<div>$log_file='.$log_file.'</div>';
+  //Є різні варіанти відкривання файлів: https://www.php.net/manual/en/function.fopen.php
+  if(1==1) {$f=@fopen($log_file,"a+");}
+  else {$f=@fopen($log_file,"w");} //Одразу очистити файл w
+  //--
+  if (!$f) {;} // Error
+  else
+  {
+    if(flock($f,6))
+    {
+      @fwrite($f, '$_POST='."\n".print_r($_POST, true)."\n"); 
+      @fclose($f);
+    }
+  }
+
+  $t1=floatval($_POST['t1']);
+  $t2=floatval($_POST['t2']);
+  $t3=floatval($_POST['t3']);
+  
+  if(!isset($_POST['top_fan'])) $top_fan=-1;
+  else $top_fan=intval($_POST['top_fan']);
+
+  if(!isset($_POST['bottom_fan'])) $bottom_fan=-1;
+  else $bottom_fan=intval($_POST['bottom_fan']);
+
+  $sql="INSERT IGNORE INTO `batteries_hub_log` 
+        (`top`, `middle`, `bottom`, `top_fan_speed`, `bottom_fan_speed`, `date`)
+        VALUES (?, ?, ?, ?, ?, ?)";
+
+  $stmt=$db_connect->prepare($sql);
+
+  $date=date('Y-m-d H:i:s');
+  $stmt->bind_param
+  (
+    "dddiis", 
+    $t1, 
+    $t2, 
+    $t3,
+    $top_fan,
+    $bottom_fan,
+    $date
+  );
+  $stmt->execute();
+
+  echo 'ok';
+  exit;
+}
+
 function check_user_authentication()
 {
   global $db_connect; //make $db_connect global to be accessible inside the function
@@ -309,33 +381,6 @@ else
     
     exit;
   }
-}
-
-if(isset($_POST['t1']) && isset($_POST['t2']) && isset($_POST['t3']))
-{
-  $t1=floatval($_POST['t1']);
-  $t2=floatval($_POST['t2']);
-  $t3=floatval($_POST['t3']);
-
-  $sql="INSERT IGNORE INTO `batteries_hub_log` 
-        (`top`, `middle`, `bottom`, `date`)
-        VALUES (?, ?, ?, ?)";
-
-  $stmt=$db_connect->prepare($sql);
-
-  $date=date('Y-m-d H:i:s');
-  $stmt->bind_param
-  (
-    "ddds", 
-    $t1, 
-    $t2, 
-    $t3, 
-    $date
-  );
-  $stmt->execute();
-
-  echo 'ok';
-  exit;
 }
 
 if(isset($_POST['get_data'])) // || isset($_GET['get_data'])
